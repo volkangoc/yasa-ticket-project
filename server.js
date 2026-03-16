@@ -16,9 +16,9 @@ app.use('/uploads', express.static('uploads')); // Resim klasörünü dışarı 
 // 1. VERİTABANI BAĞLANTISI
 // Bilgisayarında MongoDB kurulu değilse burası hata verebilir.
 // 1. VERİTABANI BAĞLANTISI (Artık Buluta Bağlanıyoruz!)
-mongoose.connect('mongodb+srv://volkanadmin:Yasa2026!!!@cluster0.nymv8qc.mongodb.net/yasaITSupport?appName=Cluster0')
+mongoose.connect('mongodb+srv://volkanadmin:YasaVolkan2026@cluster0.nymv8qc.mongodb.net/yasaITSupport?retryWrites=true&w=majority')
     .then(() => console.log('✅ Bulut Veritabanına Bağlandı!'))
-    .catch(err => console.log('❌ Veritabanı Hatası:', err.message));
+    .catch(err => console.error('❌ Veritabanı Hatası:', err));
 
 
 // 2. VERİ MODELİ (Tablo yapısı)
@@ -33,7 +33,7 @@ const TicketSchema = new mongoose.Schema({
     date: { type: Date, default: Date.now },
     status: { type: String, default: 'Açık' },
     // --- YENİ EKLENEN SATIR ---
-    adminNote: { type: String, default: '' } 
+    adminNote: { type: String, default: '' }
 });
 
 // Modeli Oluştur (Buradaki ismin yukarıdaki "const TicketSchema" ile AYNI olması şart!)
@@ -74,11 +74,11 @@ app.post('/api/tickets', upload.single('screenshot'), async (req, res) => {
         });
 
         await newTicket.save(); // Sadece veritabanına yazıyor
-        
+
         // --- ÖNEMLİ: Kullanıcıya bu kodu geri gönderiyoruz ---
-        res.json({ 
-            status: 'success', 
-            message: 'Kaydedildi', 
+        res.json({
+            status: 'success',
+            message: 'Kaydedildi',
             ticketID: yasaKodu // Kullanıcı ekranında bu kodu göstereceğiz
         });
 
@@ -92,7 +92,7 @@ app.post('/api/tickets', upload.single('screenshot'), async (req, res) => {
 app.get('/api/tickets', async (req, res) => {
     try {
         // --- ADMİN PANELİNİ BOZAN "UNDEFINED" (BOMBOŞ) VERİLERİ OTOMATİK SİL ---
-        await Ticket.deleteMany({ fullname: null }); 
+        await Ticket.deleteMany({ fullname: null });
         await Ticket.deleteMany({ fullname: "undefined" });
 
         // Temizlenmiş sapasağlam verileri getir
@@ -118,7 +118,7 @@ app.put('/api/tickets/:id/status', async (req, res) => {
 // 2. ADMİN NOTU KAYDETME KAPISI
 app.put('/api/tickets/:id/note', async (req, res) => {
     try {
-        const { note } = req.body; 
+        const { note } = req.body;
         await Ticket.findByIdAndUpdate(req.params.id, { adminNote: note });
         res.json({ message: 'Not başarıyla kaydedildi' });
     } catch (error) {
